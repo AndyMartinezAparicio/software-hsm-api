@@ -13,9 +13,9 @@
 
 ## Español
 
-Un HSM (Hardware Security Module) protege claves criptográficas y ejecuta operaciones con ellas dentro de un dispositivo dedicado. Este proyecto reproduce por software el flujo de firma de mi tesis de Ingeniería Informática (CUJAE, 2026). El cliente calcula el hash localmente. El documento se queda en el equipo del cliente y la clave privada permanece en el servicio.
+Un HSM (Hardware Security Module) protege claves criptográficas y ejecuta operaciones con ellas dentro de un dispositivo dedicado. Este proyecto implementa ese flujo de firma por software. El cliente calcula el hash localmente. El documento se queda en el equipo del cliente y la clave privada permanece en el servicio.
 
-En la defensa usé Spring Boot, PostgreSQL, Keycloak y un cliente Streamlit. Para que la API pueda probarse localmente, esta edición usa un archivo PKCS#12, una API key compartida y Swagger UI. La autenticación por usuario, los roles y la auditoría de la tesis quedan fuera de esta edición.
+Para que pueda probarse en local sin más infraestructura, usa un archivo PKCS#12, una API key compartida y Swagger UI. No incluye autenticación por usuario, roles ni auditoría.
 
 ### Arranque local
 
@@ -26,17 +26,17 @@ Abre [Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html), pulsa **Authoriz
 ### Gestión de claves
 
 - El primer arranque genera una KEK AES de 256 bits. La contraseña protege la entrada de la KEK en PKCS#12. Un atributo propio de esa entrada guarda el catálogo en JSON codificado en Base64, con metadatos, claves públicas y privadas cifradas. Los metadatos son legibles para quien tenga el archivo.
-- Cada clave privada PKCS#8 se cifra con AES-256-GCM, un IV aleatorio nuevo de 96 bits y una etiqueta de 128 bits. Los datos autenticados vinculan el cifrado al UUID, alias, algoritmo, tamaño y versión. Esta vinculación sustituye la referencia al propietario de Keycloak.
+- Cada clave privada PKCS#8 se cifra con AES-256-GCM, un IV aleatorio nuevo de 96 bits y una etiqueta de 128 bits. Los datos autenticados vinculan el cifrado al UUID, alias, algoritmo, tamaño y versión.
 - Al rotar, la versión anterior queda revocada y se elimina su privada del catálogo. La pública permite verificar firmas anteriores. Destruir deshabilita también la verificación en la API. El borrado es lógico y las copias previas pueden conservar material.
 - El archivo admite una instancia y se reemplaza de forma atómica. Docker lo guarda en el volumen `keys`. La API nativa usa `data/hsm.p12`. El diseño requiere un sistema de archivos local compatible con bloqueo y reemplazo atómico.
 
-Es una demostración académica. La JVM maneja las claves en memoria y la contraseña da acceso a la KEK. Un HSM físico proporciona aislamiento adicional. En producción usaría identidad individual, autorización por operación, auditoría y transporte cifrado.
+Es una demostración. La JVM maneja las claves en memoria y la contraseña da acceso a la KEK. Un HSM físico proporciona aislamiento adicional. En producción usaría identidad individual, autorización por operación, auditoría y transporte cifrado.
 
 ## English
 
-A hardware security module (HSM) protects cryptographic keys and performs operations inside a dedicated device. This software implementation adapts the signing workflow from my Computer Engineering thesis (CUJAE, 2026). The client hashes the document locally. Only the digest reaches the API, and private keys stay inside the service.
+A hardware security module (HSM) protects cryptographic keys and performs operations inside a dedicated device. This project implements that signing workflow in software. The client hashes the document locally. Only the digest reaches the API, and private keys stay inside the service.
 
-The thesis used Spring Boot, PostgreSQL, Keycloak and a Streamlit client. This local edition uses a PKCS#12 file, one shared API key and Swagger UI to simplify evaluation. Per-user authentication, roles and the original audit system are outside its scope.
+To run locally with no extra infrastructure, it uses a PKCS#12 file, one shared API key and Swagger UI. Per-user authentication, roles and auditing are out of scope.
 
 ### Local setup
 
@@ -47,11 +47,11 @@ Open [Swagger UI](http://127.0.0.1:8080/swagger-ui/index.html), select **Authori
 ### Key management
 
 - First startup generates a 256-bit AES key encryption key (KEK). The PKCS#12 password protects the KEK entry. A custom entry attribute stores a Base64-encoded JSON catalogue containing metadata, public keys and encrypted private keys. Anyone with file access can read metadata.
-- Each PKCS#8 private key is wrapped with AES-256-GCM using a fresh random 96-bit IV and a 128-bit tag. Authenticated data binds the UUID, alias, algorithm, size and version to the ciphertext, replacing the original Keycloak owner binding.
+- Each PKCS#8 private key is wrapped with AES-256-GCM using a fresh random 96-bit IV and a 128-bit tag. Authenticated data binds the UUID, alias, algorithm, size and version to the ciphertext.
 - Rotation revokes the previous version and drops its private key from the catalogue. Its public key remains available for verification. Destruction also disables API verification. Deletion is logical and previous copies may retain key material.
 - One instance holds the file lock and replaces the file atomically. Docker stores it in the `keys` volume. Native execution uses `data/hsm.p12`. Use a local filesystem supporting locks and atomic replacement.
 
-This academic demonstration handles keys in JVM memory. The password unlocks the KEK. Hardware-backed isolation, individual identities, per-operation authorization, auditing and encrypted transport are production considerations.
+This demonstration handles keys in JVM memory. The password unlocks the KEK. Hardware-backed isolation, individual identities, per-operation authorization, auditing and encrypted transport are production considerations.
 
 ## Architecture / Arquitectura
 
@@ -172,10 +172,6 @@ hsm -X DELETE "$api/$id"             # HTTP 204
 | 401 | API key ausente o incorrecta / Missing or invalid API key |
 | 404 | Clave inexistente / Unknown key |
 | 409 | Alias ocupado o estado incompatible / Duplicate alias or incompatible state |
-
-## Tesis / Thesis
-
-Informe, presentación de defensa y diagramas del proyecto original / Thesis report, defense slides and diagrams: [Tesis-de-grado](https://github.com/AndyMartinezAparicio/Tesis-de-grado).
 
 ## Licencia / License
 
