@@ -173,6 +173,10 @@ hsm -X DELETE "$api/$id"             # HTTP 204
 | 404 | Clave inexistente / Unknown key |
 | 409 | Alias ocupado o estado incompatible / Duplicate alias or incompatible state |
 
+## Tesis / Thesis
+
+Informe, presentación de defensa y diagramas del proyecto original / Thesis report, defense slides and diagrams: [Tesis-de-grado](https://github.com/AndyMartinezAparicio/Tesis-de-grado).
+
 ## Licencia / License
 
 [MIT](LICENSE)
